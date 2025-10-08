@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stopwatch Web App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Stopwatch</h1>
+    <div class="display" id="display">00:00:00.000</div>
+
+    <div class="buttons">
+      <button id="startPauseBtn">Start</button>
+      <button id="lapBtn" disabled>Lap</button>
+      <button id="resetBtn" disabled>Reset</button>
+    </div>
+
+    <ul id="laps" class="laps"></ul>
+  </div>
+
+  <script>
+    let startTime, updatedTime, difference, tInterval;
+    let running = false;
+    let laps = [];
+    const display = document.getElementById('display');
+    const startPauseBtn = document.getElementById('startPauseBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const lapsList = document.getElementById('laps');
+
+    startPauseBtn.addEventListener('click', () => {
+      if (!running) {
+        running = true;
+        startTime = new Date().getTime() - (difference || 0);
+        tInterval = setInterval(getShowTime, 1);
+        startPauseBtn.textContent = 'Pause';
+        lapBtn.disabled = false;
+        resetBtn.disabled = false;
+      } else {
+        running = false;
+        clearInterval(tInterval);
+        startPauseBtn.textContent = 'Start';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearInterval(tInterval);
+      running = false;
+      difference = 0;
+      display.textContent = '00:00:00.000';
+      laps = [];
+      lapsList.innerHTML = '';
+      startPauseBtn.textContent = 'Start';
+      lapBtn.disabled = true;
+      resetBtn.disabled = true;
+    });
+
+    lapBtn.addEventListener('click', () => {
+      if (running) {
+        laps.push(display.textContent);
+        const li = document.createElement('li');
+        li.textContent = `Lap ${laps.length}: ${display.textContent}`;
+        lapsList.appendChild(li);
+      }
+    });
+
+    function getShowTime() {
+      updatedTime = new Date().getTime();
+      difference = updatedTime - startTime;
+
+      let hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+      let minutes = Math.floor((difference / (1000 * 60)) % 60);
+      let seconds = Math.floor((difference / 1000) % 60);
+      let milliseconds = difference % 1000;
+
+      display.textContent = 
+        `${hours.toString().padStart(2, '0')}:` +
+        `${minutes.toString().padStart(2, '0')}:` +
+        `${seconds.toString().padStart(2, '0')}.` +
+        `${milliseconds.toString().padStart(3, '0')}`;
+    }
+  </script>
+</body>
+</html>
